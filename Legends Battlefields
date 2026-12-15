@@ -1,0 +1,580 @@
+--[[
+    ⚔️  Battlefields of Legends  ⚔️
+    Key: 2rkp36hk
+    Delta Executor | Roblox
+--]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- ============ KEY SYSTEM ============
+local VALID_KEY = "2rkp36hk"
+
+local function getGui()
+    local g = CoreGui:FindFirstChild("BattlefieldsOfLegends")
+    if g then g:Destroy() end
+    return Instance.new("ScreenGui")
+end
+
+local KeyGui = getGui()
+KeyGui.Name = "BattlefieldsOfLegends"
+KeyGui.ResetOnSpawn = false
+KeyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+KeyGui.Parent = CoreGui
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Size = UDim2.new(0, 380, 0, 260)
+KeyFrame.Position = UDim2.new(0.5, -190, 0.5, -130)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+KeyFrame.BorderSizePixel = 0
+KeyFrame.Parent = KeyGui
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 12)
+KeyCorner.Parent = KeyFrame
+
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Color = Color3.fromRGB(255, 70, 70)
+KeyStroke.Thickness = 2
+KeyStroke.Parent = KeyFrame
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(1, 0, 0, 50)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "⚔️ BATTLEFIELDS OF LEGENDS ⚔️"
+KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyTitle.Font = Enum.Font.GothamBold
+KeyTitle.TextSize = 18
+KeyTitle.Parent = KeyFrame
+
+local KeySub = Instance.new("TextLabel")
+KeySub.Size = UDim2.new(1, 0, 0, 25)
+KeySub.Position = UDim2.new(0, 0, 0, 45)
+KeySub.BackgroundTransparency = 1
+KeySub.Text = "Enter Key to Unlock"
+KeySub.TextColor3 = Color3.fromRGB(200, 200, 200)
+KeySub.Font = Enum.Font.Gotham
+KeySub.TextSize = 13
+KeySub.Parent = KeyFrame
+
+local KeyBox = Instance.new("TextBox")
+KeyBox.Size = UDim2.new(0, 280, 0, 42)
+KeyBox.Position = UDim2.new(0.5, -140, 0, 90)
+KeyBox.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+KeyBox.Text = ""
+KeyBox.PlaceholderText = "Enter License Key..."
+KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 130)
+KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextSize = 14
+KeyBox.BorderSizePixel = 0
+KeyBox.Parent = KeyFrame
+
+local KB = Instance.new("UICorner")
+KB.CornerRadius = UDim.new(0, 8)
+KB.Parent = KeyBox
+
+local KeyBtn = Instance.new("TextButton")
+KeyBtn.Size = UDim2.new(0, 160, 0, 40)
+KeyBtn.Position = UDim2.new(0.5, -80, 0, 150)
+KeyBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+KeyBtn.Text = "UNLOCK"
+KeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBtn.Font = Enum.Font.GothamBold
+KeyBtn.TextSize = 15
+KeyBtn.BorderSizePixel = 0
+KeyBtn.Parent = KeyFrame
+
+local KeyBtnC = Instance.new("UICorner")
+KeyBtnC.CornerRadius = UDim.new(0, 8)
+KeyBtnC.Parent = KeyBtn
+
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(1, 0, 0, 30)
+StatusLabel.Position = UDim2.new(0, 0, 1, -40)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = ""
+StatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.TextSize = 12
+StatusLabel.Parent = KeyFrame
+
+-- ============ CONFIG (PERSISTENT) ============
+local Config = {
+    Speed = false,
+    Jump = false,
+    SprintAssist = false,
+    ShadowDash = false,
+    Aimbot = false,
+    ESP = false,
+    Fly = false,
+    AutoParry = false,
+    KillAura = false,
+    NoClip = false,
+    QuickMove = false,
+    SpeedVal = 50,
+    JumpVal = 120,
+}
+
+local function saveConfig()
+    local ok, encoded = pcall(function() return game:GetService("HttpService"):JSONEncode(Config) end)
+    if ok then
+        local fs = game:GetService("HttpService")
+        pcall(function()
+            writefile("BOL_Config.json", encoded)
+        end)
+    end
+end
+
+local function loadConfig()
+    pcall(function()
+        if isfile and isfile("BOL_Config.json") then
+            local data = game:GetService("HttpService"):JSONDecode(readfile("BOL_Config.json"))
+            for k, v in pairs(data) do
+                if Config[k] ~= nil then Config[k] = v end
+            end
+        end
+    end)
+end
+loadConfig()
+
+-- ============ MAIN GUI ============
+local function buildMainGui()
+    KeyGui:Destroy()
+    local Gui = getGui()
+    Gui.Name = "BattlefieldsOfLegends"
+    Gui.ResetOnSpawn = false
+    Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    Gui.Parent = CoreGui
+
+    local Main = Instance.new("Frame")
+    Main.Size = UDim2.new(0, 520, 0, 380)
+    Main.Position = UDim2.new(0.5, -260, 0.5, -190)
+    Main.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+    Main.BorderSizePixel = 0
+    Main.Parent = Gui
+    Main.Active = true
+    Main.Draggable = true
+
+    local MC = Instance.new("UICorner")
+    MC.CornerRadius = UDim.new(0, 10)
+    MC.Parent = Main
+
+    local MS = Instance.new("UIStroke")
+    MS.Color = Color3.fromRGB(255, 70, 70)
+    MS.Thickness = 2
+    MS.Parent = Main
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, 0, 0, 42)
+    Title.BackgroundColor3 = Color3.fromRGB(25, 25, 34)
+    Title.Text = "⚔️ BATTLEFIELDS OF LEGENDS ⚔️"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 16
+    Title.BorderSizePixel = 0
+    Title.Parent = Main
+
+    local TC = Instance.new("UICorner")
+    TC.CornerRadius = UDim.new(0, 10)
+    TC.Parent = Title
+
+    local CloseBtn = Instance.new("TextButton")
+    CloseBtn.Size = UDim2.new(0, 34, 0, 34)
+    CloseBtn.Position = UDim2.new(1, -42, 0, 4)
+    CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+    CloseBtn.Text = "✕"
+    CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseBtn.Font = Enum.Font.GothamBold
+    CloseBtn.TextSize = 14
+    CloseBtn.BorderSizePixel = 0
+    CloseBtn.Parent = Title
+    local CC = Instance.new("UICorner")
+    CC.CornerRadius = UDim.new(0, 6)
+    CC.Parent = CloseBtn
+
+    local MinBtn = Instance.new("TextButton")
+    MinBtn.Size = UDim2.new(0, 34, 0, 34)
+    MinBtn.Position = UDim2.new(1, -80, 0, 4)
+    MinBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
+    MinBtn.Text = "—"
+    MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MinBtn.Font = Enum.Font.GothamBold
+    MinBtn.TextSize = 14
+    MinBtn.BorderSizePixel = 0
+    MinBtn.Parent = Title
+    local MC2 = Instance.new("UICorner")
+    MC2.CornerRadius = UDim.new(0, 6)
+    MC2.Parent = MinBtn
+
+    local Scroll = Instance.new("ScrollingFrame")
+    Scroll.Size = UDim2.new(1, -20, 1, -55)
+    Scroll.Position = UDim2.new(0, 10, 0, 48)
+    Scroll.BackgroundTransparency = 1
+    Scroll.BorderSizePixel = 0
+    Scroll.ScrollBarThickness = 4
+    Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 70, 70)
+    Scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Scroll.Parent = Main
+
+    local Layout = Instance.new("UIGridLayout")
+    Layout.CellSize = UDim2.new(0, 160, 0, 55)
+    Layout.CellPadding = UDim2.new(0, 8, 0, 8)
+    Layout.SortOrder = Enum.SortOrder.LayoutOrder
+    Layout.Parent = Scroll
+
+    local function makeToggle(name, key, callback)
+        local Toggle = Instance.new("TextButton")
+        Toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+        Toggle.Text = name .. "\nOFF"
+        Toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Toggle.Font = Enum.Font.GothamMedium
+        Toggle.TextSize = 13
+        Toggle.BorderSizePixel = 0
+        Toggle.AutoButtonColor = false
+        Toggle.Parent = Scroll
+
+        local TC2 = Instance.new("UICorner")
+        TC2.CornerRadius = UDim.new(0, 8)
+        TC2.Parent = Toggle
+
+        local Stroke = Instance.new("UIStroke")
+        Stroke.Color = Color3.fromRGB(80, 80, 90)
+        Stroke.Thickness = 1.5
+        Stroke.Parent = Toggle
+
+        local function refresh()
+            if Config[key] then
+                Toggle.Text = name .. "\nON"
+                Toggle.BackgroundColor3 = Color3.fromRGB(40, 140, 70)
+                Stroke.Color = Color3.fromRGB(80, 240, 130)
+            else
+                Toggle.Text = name .. "\nOFF"
+                Toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+                Stroke.Color = Color3.fromRGB(80, 80, 90)
+            end
+        end
+        refresh()
+
+        Toggle.MouseButton1Click:Connect(function()
+            Config[key] = not Config[key]
+            refresh()
+            saveConfig()
+            if callback then callback(Config[key]) end
+        end)
+        return Toggle
+    end
+
+    -- ============ FEATURES ============
+    local Humanoid = nil
+    local function getChar()
+        local c = LocalPlayer.Character
+        if not c then return nil end
+        return c:FindFirstChildOfClass("Humanoid")
+    end
+
+    -- Speed
+    local function applySpeed()
+        local h = getChar()
+        if h then h.WalkSpeed = Config.Speed and Config.SpeedVal or 16 end
+    end
+    makeToggle("Speed", "Speed", applySpeed)
+    LocalPlayer.CharacterAdded:Connect(function()
+        task.wait(0.5)
+        applySpeed()
+    end)
+
+    -- Jump
+    local function applyJump()
+        local h = getChar()
+        if h then
+            h.UseJumpPower = true
+            h.JumpPower = Config.Jump and Config.JumpVal or 50
+        end
+    end
+    makeToggle("Jump", "Jump", applyJump)
+
+    -- Sprint Assist
+    RunService.RenderStepped:Connect(function()
+        local h = getChar()
+        if h and Config.SprintAssist and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+            h.WalkSpeed = Config.SpeedVal
+        elseif h and not Config.Speed then
+            h.WalkSpeed = 16
+        elseif h and Config.Speed then
+            h.WalkSpeed = Config.SpeedVal
+        end
+    end)
+    makeToggle("Sprint Assist", "SprintAssist")
+
+    -- Shadow Dash
+    local dashCooldown = 0
+    local function doShadowDash()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        local dir = Vector3.new(0,0,0)
+        local move = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if move then
+            dir = move.MoveDirection
+            if dir.Magnitude < 0.1 then
+                dir = root.CFrame.LookVector
+            end
+        end
+        local dashVel = Instance.new("BodyVelocity")
+        dashVel.Velocity = dir * 120 + Vector3.new(0, 15, 0)
+        dashVel.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+        dashVel.Parent = root
+        task.delay(0.18, function()
+            dashVel:Destroy()
+        end)
+    end
+    makeToggle("Shadow Dash", "ShadowDash", function(v)
+        if v then
+            task.spawn(function()
+                while Config.ShadowDash do
+                    if tick() - dashCooldown > 2 then
+                        doShadowDash()
+                        dashCooldown = tick()
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end)
+
+    -- Fly
+    local flyBody = nil
+    local function startFly()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+        bv.Velocity = Vector3.new(0,0,0)
+        bv.Parent = root
+        local bg = Instance.new("BodyGyro")
+        bg.MaxTorque = Vector3.new(1e5,1e5,1e5)
+        bg.P = 1e4
+        bg.Parent = root
+        flyBody = {bv=bv, bg=bg}
+    end
+    local function stopFly()
+        if flyBody then
+            flyBody.bv:Destroy()
+            flyBody.bg:Destroy()
+            flyBody = nil
+        end
+    end
+    RunService.RenderStepped:Connect(function()
+        if not Config.Fly then return end
+        local char = LocalPlayer.Character
+        if not char then return end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root or not flyBody then startFly() return end
+        local cam = workspace.CurrentCamera
+        local move = Vector3.new(0,0,0)
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0,1,0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.new(0,1,0) end
+        flyBody.bv.Velocity = move * 80
+        flyBody.bg.CFrame = cam.CFrame
+    end)
+    makeToggle("Fly", "Fly", function(v)
+        if v then startFly() else stopFly() end
+    end)
+
+    -- NoClip
+    RunService.Stepped:Connect(function()
+        if not Config.NoClip then return end
+        local char = LocalPlayer.Character
+        if not char then return end
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end)
+    makeToggle("NoClip", "NoClip")
+
+    -- ESP
+    local espFolder = Instance.new("Folder")
+    espFolder.Name = "BOL_ESP"
+    espFolder.Parent = CoreGui
+    RunService.RenderStepped:Connect(function()
+        if not Config.ESP then
+            for _, v in pairs(espFolder:GetChildren()) do v:Destroy() end
+            return
+        end
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                local head = p.Character:FindFirstChild("Head")
+                if hrp and head then
+                    local existing = espFolder:FindFirstChild(p.Name)
+                    if not existing then
+                        local bb = Instance.new("BillboardGui")
+                        bb.Name = p.Name
+                        bb.Adornee = head
+                        bb.Size = UDim2.new(0, 100, 0, 30)
+                        bb.StudsOffset = Vector3.new(0, 2, 0)
+                        bb.AlwaysOnTop = true
+                        bb.Parent = espFolder
+                        local lbl = Instance.new("TextLabel")
+                        lbl.Size = UDim2.new(1,0,1,0)
+                        lbl.BackgroundTransparency = 1
+                        lbl.Text = p.Name
+                        lbl.TextColor3 = Color3.fromRGB(255, 70, 70)
+                        lbl.Font = Enum.Font.GothamBold
+                        lbl.TextSize = 14
+                        lbl.TextStrokeTransparency = 0
+                        lbl.Parent = bb
+                    end
+                end
+            end
+        end
+    end)
+    makeToggle("ESP", "ESP")
+
+    -- Aimbot
+    local aimTarget = nil
+    local aimConnection = nil
+    local function aimNearest()
+        local closest = nil
+        local dist = math.huge
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    local d = (hrp.Position - Camera.CFrame.Position).Magnitude
+                    if d < dist then dist = d; closest = hrp end
+                end
+            end
+        end
+        return closest
+    end
+    RunService.RenderStepped:Connect(function()
+        if not Config.Aimbot then
+            aimTarget = nil
+            return
+        end
+        if not aimTarget or not aimTarget.Parent then
+            aimTarget = aimNearest()
+        end
+        if aimTarget then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, aimTarget.Position)
+        end
+    end)
+    makeToggle("Aimbot", "Aimbot")
+
+    -- Auto Parry
+    RunService.RenderStepped:Connect(function()
+        if not Config.AutoParry then return end
+        if tick() % 1 < 0.1 then
+            pcall(function()
+                local vim = game:GetService("VirtualInputManager")
+                vim:SendKeyEvent(true, Enum.KeyCode.Q, false, game)
+                task.wait(0.05)
+                vim:SendKeyEvent(false, Enum.KeyCode.Q, false, game)
+            end)
+        end
+    end)
+    makeToggle("Auto Parry", "AutoParry")
+
+    -- Kill Aura
+    RunService.RenderStepped:Connect(function()
+        if not Config.KillAura then return end
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                local hp = p.Character:FindFirstChild("HumanoidRootPart")
+                local h = p.Character:FindFirstChildOfClass("Humanoid")
+                if hp and h and (hp.Position - hrp.Position).Magnitude < 20 then
+                    h:TakeDamage(5)
+                end
+            end
+        end
+    end)
+    makeToggle("Kill Aura", "KillAura")
+
+    -- QuickMove joystick
+    local joyGui = Instance.new("ScreenGui")
+    joyGui.Name = "BOL_QuickMove"
+    joyGui.ResetOnSpawn = false
+    joyGui.Parent = CoreGui
+
+    local joyFrame = Instance.new("Frame")
+    joyFrame.Size = UDim2.new(0, 120, 0, 120)
+    joyFrame.Position = UDim2.new(0, 20, 1, -170)
+    joyFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    joyFrame.BackgroundTransparency = 0.2
+    joyFrame.BorderSizePixel = 0
+    joyFrame.Visible = false
+    joyFrame.Parent = joyGui
+    local JC = Instance.new("UICorner")
+    JC.CornerRadius = UDim.new(1, 0)
+    JC.Parent = joyFrame
+
+    local joyKnob = Instance.new("Frame")
+    joyKnob.Size = UDim2.new(0, 50, 0, 50)
+    joyKnob.Position = UDim2.new(0.5, -25, 0.5, -25)
+    joyKnob.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+    joyKnob.BorderSizePixel = 0
+    joyKnob.Parent = joyFrame
+    local JKC = Instance.new("UICorner")
+    JKC.CornerRadius = UDim.new(1, 0)
+    JKC.Parent = joyKnob
+
+    local joyDashBtn = Instance.new("TextButton")
+    joyDashBtn.Size = UDim2.new(0, 60, 0, 60)
+    joyDashBtn.Position = UDim2.new(0, 150, 1, -80)
+    joyDashBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+    joyDashBtn.Text = "Dash"
+    joyDashBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    joyDashBtn.Font = Enum.Font.GothamBold
+    joyDashBtn.TextSize = 12
+    joyDashBtn.BorderSizePixel = 0
+    joyDashBtn.Visible = false
+    joyDashBtn.Parent = joyGui
+    local JDC = Instance.new("UICorner")
+    JDC.CornerRadius = UDim.new(1, 0)
+    JDC.Parent = joyDashBtn
+
+    local joyActive = false
+    joyFrame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            joyActive = true
+        end
+    end)
+    joyFrame.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            joyActive = false
+            joyKnob.Position = UDim2.new(0.5, -25, 0.5, -25)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if joyActive and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local center = joyFrame.AbsolutePosition + joyFrame.AbsoluteSize/2
+            local delta = Vector2.new(input.Position.X, input.Position.Y) - center
+            local maxDist = 40
+            if delta.Magnitude > maxDist then delta = delta.Unit * maxDist end
+            joyKnob.Position = UDim2.new(0.5, -25 + delta.X, 0.5, -25 + delta.Y)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch then
+            joyActive = false
+            jo
